@@ -78,12 +78,13 @@ flowchart TD
   which -->|Instructions| fetched{"Did the selected revision load?"}
   fetched -->|Yes| useRev["Use that playbook"]
   fetched -->|No| cache["Use the last complete cache. Do not invent a SHA"]
-  which -->|Suno Free| browser["Signed-in suno.com browser. Do not add the connector"]
-  which -->|Paid Suno| mcp["Official Suno connector when the account allows it"]
-  browser --> balance{"Is the credit balance visible?"}
-  mcp --> balance
-  balance -->|Yes| silent["Check it silently. Mention it only when cost matters"]
-  balance -->|No| unknown["Do not ask for a number. Try the agreed batch inside the limit"]
+  which -->|Suno| mcp["Official connector first. account-usage shows Free or paid"]
+  mcp --> linked{"Linking failed with isn't available for your account yet?"}
+  linked -->|Yes| browser["Fall back to suno.com/create"]
+  linked -->|No| balance{"Does account-usage show credits_remaining?"}
+  browser --> balance
+  balance -->|Yes| silent["Read credits_remaining and monthly_limit. Mention them only when cost matters"]
+  balance -->|No| unknown["Do not invent a balance. Try the agreed batch inside the limit"]
   unknown --> refused{"Does a later create get refused?"}
   silent --> refused
   refused -->|Yes| keep["Play the accepted takes. Never submit that job again"]
